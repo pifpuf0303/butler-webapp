@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Поместье Фантомхайв</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@400;500;600&display=swap');
+
+        :root {
+            --bg-void: #080706;
+            --card-glass: rgba(15, 12, 10, 0.87);
+            --amber-gold: #e0a952;
+            --gold-border: rgba(224, 169, 82, 0.36);
+            --burgundy: #5c161e;
+            --burgundy-light: #7a1d28;
+            --pearl: #f4efe6;
+            --pearl-muted: #b5aca0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-void);
+            background-image: 
+                linear-gradient(to bottom, 
+                    rgba(8, 7, 6, 0.94) 0%, 
+                    rgba(8, 7, 6, 0.25) 25%, 
+                    rgba(8, 7, 6, 0.42) 52%, 
+                    rgba(8, 7, 6, 0.97) 85%, 
+                    #080706 100%),
+                url('bg.jpg');
+            background-size: cover;
+            background-position: center 22%;
+            background-attachment: fixed;
+            color: var(--pearl);
+            min-height: 100vh;
+            padding-bottom: 88px;
+        }
+
+        header {
+            text-align: center;
+            padding: 16px 16px 12px;
+            background: linear-gradient(to bottom, rgba(8, 7, 6, 0.96), rgba(8, 7, 6, 0.35));
+            border-bottom: 1px solid var(--gold-border);
+        }
+
+        .crest { font-size: 11px; color: var(--amber-gold); letter-spacing: 5px; margin-bottom: 4px; text-transform: uppercase; }
+        h1 { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 700; color: var(--pearl); letter-spacing: 1px; }
+        h1 span { color: var(--amber-gold); }
+        .subtitle { font-family: 'Cormorant Garamond', serif; font-size: 14px; color: var(--pearl-muted); font-style: italic; margin-top: 2px; }
+
+        .hero-spacer { height: 145px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; pointer-events: none; }
+        .whisper-badge { background: rgba(12, 10, 9, 0.8); border: 1px solid var(--gold-border); backdrop-filter: blur(8px); padding: 5px 14px; border-radius: 20px; font-size: 11px; color: var(--amber-gold); letter-spacing: 0.4px; }
+
+        .container { padding: 8px 14px 16px; max-width: 500px; margin: 0 auto; }
+        .tab-content { display: none; animation: fadeUp 0.25s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            background: var(--card-glass);
+            border: 1px solid var(--gold-border);
+            border-radius: 14px;
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .card h2 { font-family: 'Cormorant Garamond', serif; font-size: 21px; font-weight: 700; color: var(--amber-gold); margin-bottom: 8px; border-bottom: 1px solid rgba(224, 169, 82, 0.16); padding-bottom: 5px; letter-spacing: 0.3px; }
+        .card p { font-size: 13.5px; line-height: 1.5; color: var(--pearl); margin-bottom: 10px; }
+        .card p:last-child { margin-bottom: 0; }
+
+        .btn {
+            display: block; width: 100%; padding: 11px 12px; margin-top: 8px;
+            background: linear-gradient(135deg, var(--burgundy), #360b10);
+            color: var(--pearl); border: 1px solid var(--amber-gold); border-radius: 9px;
+            font-family: 'Montserrat', sans-serif; font-size: 12.5px; font-weight: 600;
+            text-align: center; cursor: pointer;
+        }
+        .btn:active { transform: scale(0.97); background: var(--burgundy-light); }
+        .btn-pearl { background: rgba(224, 169, 82, 0.12); color: var(--amber-gold); border: 1px solid var(--gold-border); }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+        .grid-2 .btn { margin-top: 0; padding: 11px 6px; font-size: 12px; }
+
+        .chinese-box { background: rgba(8, 7, 6, 0.88); border: 1px solid var(--gold-border); padding: 9px 11px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px; }
+        .chinese-text { font-size: 14.5px; font-weight: 600; color: var(--pearl); word-break: break-all; }
+        .copy-btn { background: var(--amber-gold); color: #0d0b0a; border: none; padding: 6px 11px; border-radius: 6px; font-size: 11.5px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+
+        /* Блок ответа со стикером Себастьяна */
+        .result-box {
+            margin-top: 12px; padding: 13px; background: rgba(92, 22, 30, 0.32);
+            border: 1px solid rgba(224, 169, 82, 0.34); border-left: 3px solid var(--amber-gold);
+            border-radius: 9px; font-size: 13.5px; line-height: 1.55; display: none;
+        }
+        .sticker-row { display: flex; align-items: center; gap: 11px; margin-bottom: 9px; padding-bottom: 8px; border-bottom: 1px solid rgba(224, 169, 82, 0.18); }
+        .seb-sticker {
+            width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0;
+            border: 1.5px solid var(--amber-gold);
+            background-image: url('bg.jpg');
+            background-size: 230%;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.7);
+            animation: stickerPop 0.3s cubic-bezier(0.17, 0.89, 0.32, 1.28);
+        }
+        /* Разные ракурсы портрета Себастьяна как стикеры-эмоции */
+        .mood-hush { background-position: 54% 38%; }
+        .mood-eyes { background-position: 52% 24%; transform: scale(1.03); }
+        .mood-smirk { background-position: 56% 32%; }
+
+        @keyframes stickerPop { from { transform: scale(0.75) rotate(-6deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+
+        .sticker-caption { font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 700; color: var(--amber-gold); font-style: italic; }
+        .counter-hint { font-size: 11px; color: var(--pearl-muted); margin-top: 8px; text-align: right; font-style: italic; }
+
+        .tag-pill { display: inline-block; background: rgba(224, 169, 82, 0.14); border: 1px solid var(--gold-border); color: var(--amber-gold); padding: 3px 9px; border-radius: 5px; font-size: 11.5px; font-weight: 600; margin: 0 5px 5px 0; }
+
+        /* Нижняя навигация с золотыми SVG-иконками без смайликов */
+        .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(8, 7, 6, 0.97); border-top: 1px solid var(--gold-border); backdrop-filter: blur(14px); display: flex; justify-content: space-around; padding: 8px 4px 13px; z-index: 100; }
+        .nav-item { background: none; border: none; color: var(--pearl-muted); font-family: 'Montserrat', sans-serif; font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; width: 16.6%; }
+        .nav-item svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+        .nav-item.active { color: var(--amber-gold); font-weight: 600; }
+        .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: var(--amber-gold); color: #0d0b0a; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 700; z-index: 999; display: none; }
+    </style>
+</head>
+<body>
+<div id="toast" class="toast">Скопировано в буфер, миледи</div>
+<header>
+    <div class="crest">PHANTOMHIVE MANOR</div>
+    <h1>Поместье <span>Фантомхайв</span></h1>
+    <div class="subtitle">«Приказывать будете Вы, миледи. Исполнять — я»</div>
+</header>
+<div class="hero-spacer"><div class="whisper-badge">Нажмите любую кнопку повторно для нового варианта</div></div>
+
+<div class="container">
+    <!-- 1. ПОКОЙ -->
+    <div id="tab-calm" class="tab-content active">
+        <div class="card">
+            <h2>Остановите внутренний суд</h2>
+            <p>Опять требуете от себя невозможного? Выберите, что сейчас давит сильнее — я отвечу.</p>
+            <button class="btn" onclick="renderEntry('critic', 'calm-result', 'mood-hush', 'Себастьян прерывает Ваши упрёки')">Я злюсь на себя и всё откладываю</button>
+            <button class="btn" onclick="renderEntry('overload', 'calm-result', 'mood-eyes', 'Дворецкий берёт выбор на себя')">Голова кипит от мелочей и выбора</button>
+            <button class="btn btn-pearl" onclick="renderEntry('fact', 'calm-result', 'mood-smirk', 'Напоминание о Вашей стойкости')">Напомни мне трезвый факт обо мне</button>
+            <button class="btn btn-pearl" onclick="renderEntry('micro', 'calm-result', 'mood-hush', 'Поручение на две минуты')">Дать крошечное действие без усилий</button>
+            <div id="calm-result" class="result-box"></div>
+        </div>
+    </div>
+
+    <!-- 2. БЫТ / TAOBAO -->
+    <div id="tab-taobao" class="tab-content">
+        <div class="card">
+            <h2>Кладовая без лишних усилий</h2>
+            <p>Выберите зону — я покажу проверенные товары с Taobao. Нажимайте повторно, чтобы перебирать позиции без перевода.</p>
+            <div class="grid-2">
+                <button class="btn" onclick="renderTaobao('bath')">Ванная и пол</button>
+                <button class="btn" onclick="renderTaobao('kitchen')">Кухня и стол</button>
+                <button class="btn btn-pearl" onclick="renderTaobao('laundry')">Стирка и одежда</button>
+                <button class="btn btn-pearl" onclick="renderTaobao('comfort')">Мелочи без усилий</button>
+            </div>
+            <div id="taobao-result" class="result-box"></div>
+        </div>
+    </div>
+
+    <!-- 3. ШАНХАЙ -->
+    <div id="tab-walk" class="tab-content">
+        <div class="card">
+            <h2>Маршрут от Tongji Jiading</h2>
+            <p>Укажите Ваш текущий запас сил. Нажимайте на кнопку повторно, чтобы перебирать разные маршруты без повторов.</p>
+            <div class="grid-2">
+                <button class="btn" onclick="renderEntry('walk_low', 'walk-result', 'mood-smirk', 'Прогулка в пределах кампуса')">20% сил (Кампус)</button>
+                <button class="btn" onclick="renderEntry('walk_med', 'walk-result', 'mood-eyes', 'Выезд по району Цзядин')">50% сил (Цзядин)</button>
+                <button class="btn" onclick="renderEntry('walk_high', 'walk-result', 'mood-smirk', 'Полноценный выезд в город')">100% сил (Центр)</button>
+                <button class="btn btn-pearl" onclick="renderEntry('walk_stay', 'walk-result', 'mood-hush', 'Приказ остаться в комнате')">0% сил (Остаться дома)</button>
+            </div>
+            <div id="walk-result" class="result-box"></div>
+        </div>
+    </div>
+
+    <!-- 4. ЕДА -->
+    <div id="tab-food" class="tab-content">
+        <div class="card">
+            <h2>Подача к столу (Meituan / Ele.me)</h2>
+            <p>В базе 32 блюда. Выберите настроение — если первый вариант не по душе, просто нажмите кнопку ещё раз.</p>
+            <div class="grid-2">
+                <button class="btn" onclick="renderFood('comfort')">Тёплое и сытное</button>
+                <button class="btn" onclick="renderFood('spicy')">Острое и яркое</button>
+                <button class="btn" onclick="renderFood('light')">Лёгкое и свежее</button>
+                <button class="btn" onclick="renderFood('sweet')">Сладкое и напитки</button>
+            </div>
+            <div id="food-result" class="result-box"></div>
+        </div>
+    </div>
+
+    <!-- 5. КАПИТАЛ -->
+    <div id="tab-finance" class="tab-content">
+        <div class="card">
+            <h2>Инвестиции с паспортом РБ</h2>
+            <p>Краткие карточки по платформам, переводам и налогам для граждан РБ (справочно, не инвест-рекомендация):</p>
+            <button class="btn" onclick="renderEntry('finance_cards', 'finance-result', 'mood-eyes', 'Сводка по платформам и налогам РБ')">Листать карточки по инвестициям (РБ)</button>
+            <button class="btn btn-pearl" onclick="sendToBot('news')">Прислать экономические новости в чат</button>
+            <div id="finance-result" class="result-box"></div>
+        </div>
+    </div>
+
+    <!-- 6. АРХИВ -->
+    <div id="tab-archive" class="tab-content">
+        <div class="card">
+            <h2>Архив вместо «Избранного»</h2>
+            <p>Пересылайте любые ссылки, посты и фото прямо в чат бота — я разложу их по полкам:</p>
+            <p><span class="tag-pill">#Покупки</span><span class="tag-pill">#Еда</span><span class="tag-pill">#Места</span><span class="tag-pill">#Почитать</span></p>
+            <button class="btn" onclick="sendToBot('archive')">Открыть мои сохранёнки в чате</button>
+            <button class="btn btn-pearl" onclick="renderEntry('archive_tips', 'archive-result', 'mood-smirk', 'Совет по порядку в Архиве')">Как удобно вести Архив</button>
+            <div id="archive-result" class="result-box"></div>
+        </div>
+    </div>
+</div>
+
+<nav class="nav-bar">
+    <button class="nav-item active" onclick="switchTab('calm', this)">
+        <svg viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>
+        <span>Покой</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('taobao', this)">
+        <svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+        <span>Быт</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('walk', this)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        <span>Шанхай</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('food', this)">
+        <svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+        <span>Еда</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('finance', this)">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>Капитал</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('archive', this)">
+        <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Архив</span>
+    </button>
+</nav>
+<script>
+const tg = window.Telegram.WebApp;
+tg.expand();
+if (tg.setHeaderColor) tg.setHeaderColor('#080706');
+if (tg.setBackgroundColor) tg.setBackgroundColor('#080706');
+
+const DB = {
+    critic: [
+        "«Тсс... Послушайте себя со стороны, миледи. Вы отчитываете себя так, словно провалили управление империей, хотя всего лишь устали. Я не позволю так обращаться с хозяйкой поместья.»",
+        "«Откладывать дела, когда батарея на нуле — не лень, а инстинкт самосохранения. Даже карманные часы нужно заводить, прежде чем требовать от них точности.»",
+        "«Вы не обязаны заслуживать право на отдых галочками в списке. Сегодняшний план сокращён до одного пункта: дожить до вечера в тепле и покое.»",
+        "«Если бы Вы разговаривали с подругой тем же тоном, каким сейчас ругаете себя, она бы давно ушла. Проявите к себе хотя бы десятую долю своей обычной вежливости.»",
+        "«Перфекционизм хорош для дворецкого при сервировке стола, но для хозяйки он губителен. Сделано на три балла — уже победа над пустотой.»"
+    ],
+    overload: [
+        "«Когда вариантов слишком много, человеческий мозг просто зависает. Не пытайтесь выбрать лучшее — выберите любое. А лучше переложите это на соседние вкладки.»",
+        "«Усталость от бесконечных микрорешений абсолютно реальна. Закройте лишние приложения. Оставим только то, что не требует от Вас ни капли воли.»",
+        "«Вам не нужно решать всю жизнь наперёд до ужина. Достаточно определить ближайшие 20 минут: вода, плед или еда. Остальное — завтра.»",
+        "«Вы слишком долго пытались держать в голове сотню мелочей разом. Позвольте мне подержать этот поднос, пока Вы просто переведёте дух.»",
+        "«Если выбор вызывает раздражение — значит, решение нужно отменить вовсе. Отказ от действия тоже вполне достойный выбор.»"
+    ],
+    fact: [
+        "«Вы живёте в чужой стране, учитесь в одном из сильнейших вузов Китая и каждый день справляетесь с бытом на другом языке. Это уровень, который большинству не по плечу.»",
+        "«Даже в те дни, когда Вам кажется, что Вы ничего не сделали, Вы всё равно двигаетесь вперёд. Не обесценивайте путь только потому, что сегодня идёте медленнее.»",
+        "«Ваша ценность не измеряется количеством вымытых полок или закрытых дедлайнов. Вы важны просто по факту своего существования, миледи.»",
+        "«Вы уже проходили через дни, которые казались невыносимыми, и каждый раз справлялись. Нынешний вечер не станет исключением.»",
+        "«Уметь вовремя признать свою усталость — признак ума, а не слабости. Глупцы загоняют себя до предела, мудрые вовремя делают паузу.»"
+    ],
+    micro: [
+        "Налейте полстакана тёплой воды, выпейте медленно и опустите плечи.",
+        "Поставьте таймер на 3 минуты, положите телефон экраном вниз и просто полежите в тишине.",
+        "Откройте окно ровно на 2 минуты, впустите свежий воздух и закройте обратно.",
+        "Умойтесь прохладной водой или протрите лицо влажной салфеткой — без дальнейших планов.",
+        "Укройтесь одеялом с головой на 5 минут и включите один любимый трек."
+    ],
+    walk_low: [
+        "<b>Озеро у библиотеки (Кампус Jiading) — 30 мин</b><br>• <b>Суть:</b> Дойти до воды, посмотреть на чёрных лебедей и павлинов, сделать круг по набережной.<br>• <b>Транспорт:</b> Пешком 5–10 минут, без выхода с территории.",
+        "<b>Улочка Jiashi (у ворот кампуса) — 40 мин</b><br>• <b>Суть:</b> Взять тёплый напиток или фруктовый стаканчик, пройтись вдоль витрин и сразу вернуться.<br>• <b>Транспорт:</b> Пешком прямо за ворота.",
+        "<b>Аллея платанов у учебных корпусов — 25 мин</b><br>• <b>Суть:</b> Спокойный круг в наушниках вечером, когда на кампусе тихо и горят фонари.<br>• <b>Транспорт:</b> Пешком.",
+        "<b>Кофейня на территории кампуса — 45 мин</b><br>• <b>Суть:</b> Сменить обстановку: посидеть у окна с чаем без ноутбука и учебников.<br>• <b>Транспорт:</b> Пешком.",
+        "<b>Южные ворота и сквер — 20 мин</b><br>• <b>Суть:</b> Выйти подышать перед сном на 15–20 минут без маршрута и цели.<br>• <b>Транспорт:</b> Пешком."
+    ],
+    walk_med: [
+        "<b>Старая улица Чжоуцяо (Zhouqiao Old Street) — 2.5 часа</b><br>• <b>Суть:</b> Исторический квартал Цзядина с каналами, мостиками и маленькими лавками.<br>• <b>Транспорт:</b> Такси DiDi от кампуса ~20 минут (около 35–45 юаней).",
+        "<b>Сад Цюсяпу (Qiuxiapu Garden) — 2 часа</b><br>• <b>Суть:</b> Классический тихий китайский сад с павильонами и прудами без толп туристов из центра.<br>• <b>Транспорт:</b> Такси DiDi ~22 минуты.",
+        "<b>Библиотека Цзядин и озеро Юаньсянху — 2.5 часа</b><br>• <b>Суть:</b> Красивая современная библиотека на воде и ухоженный парк вокруг.<br>• <b>Транспорт:</b> Такси DiDi ~18 минут.",
+        "<b>ТЦ Wanda Plaza (Jiading) — 2 часа</b><br>• <b>Суть:</b> Пройтись по магазинам, зайти в Miniso или книжный и поужинать без готовки.<br>• <b>Транспорт:</b> Такси DiDi ~15–20 минут.",
+        "<b>Музей Цзядин и храм Конфуция — 2 часа</b><br>• <b>Суть:</b> Тихое культурное место с красными стенами и старинной архитектурой.<br>• <b>Транспорт:</b> Такси DiDi ~20 минут."
+    ],
+    walk_high: [
+        "<b>Французская концессия (Wukang Road → Anfu Road) — 4–5 часов</b><br>• <b>Суть:</b> Самые фотогеничные улицы Шанхая, европейская архитектура, пекарни и шоурумы.<br>• <b>Транспорт:</b> Шаттл до <i>East Changji Rd (11 линия)</i> → до <i>Jiao Tong University</i> (~55 мин).",
+        "<b>Набережная Suzhou Creek и храм Jing'an — 4–5 часов</b><br>• <b>Суть:</b> Прогулка вдоль реки с видом на старые склады и небоскрёбы + ТЦ Réel.<br>• <b>Транспорт:</b> 11 линия до <i>Jiangsu Rd</i> → 2 линия до <i>Jing'an Temple</i> (~1 час).",
+        "<b>Район Xintiandi и парк Fuxing — 4 часа</b><br>• <b>Суть:</b> Уютные кирпичные улочки, зелёный парк и спокойные кофейни.<br>• <b>Транспорт:</b> 11 линия до <i>Jiao Tong University</i> → 10 линия до <i>Site of the First CPC National Congress · Xintiandi</i>.",
+        "<b>Lujiazui (набережная Пудуна на закате) — 5 часов</b><br>• <b>Суть:</b> Прогулка вдоль реки Хуанпу с видом на башни на закате.<br>• <b>Транспорт:</b> 11 линия до <i>Jiangsu Rd</i> → 2 линия до <i>Lujiazui</i> (~1 ч 10 мин).",
+        "<b>Сад Юйюань и старый город — 4 часа</b><br>• <b>Суть:</b> Классическая китайская архитектура, чайные домики и вечерняя подсветка.<br>• <b>Транспорт:</b> 11 линия до <i>Jiao Tong University</i> → 10 линия до <i>Yuyuan Garden</i>."
+    ],
+    walk_stay: [
+        "<b>Вердикт дворецкого:</b> Кампус Цзядин огромен, а дорога в центр съедает слишком много сил. Сегодня выход из комнаты официально отменяется.",
+        "<b>Вердикт дворецкого:</b> Шум города подождёт. Ваша главная экспедиция на сегодня — добраться до чайника и вернуться под плед.",
+        "<b>Вердикт дворецкого:</b> Остаёмся в поместье. Включите фоном любимый сериал или музыку — выходить никуда не нужно.",
+        "<b>Вердикт дворецкого:</b> Внешний мир сегодня не заслужил Вашего присутствия. Закройте шторы и проведите вечер в тишине."
+    ],
+    finance_cards: [
+        "<b>1. Зарубежный брокер (Interactive Brokers):</b><br>Открывает счета гражданам РБ. Пополнение возможно через SWIFT-переводы из неподсанкционных банков РБ (например, Приорбанк, БНБ-Банк — уточнять актуальные комиссии и лимиты перед переводом).",
+        "<b>2. Брокеры СНГ (Цифра брокер / Freedom Finance):</b><br>Периодически принимают резидентов РБ, дают доступ к биржам США/Европы/Казахстана. Перед регистрацией важно уточнить в поддержке актуальные условия комплаенса для паспорта РБ.",
+        "<b>3. Инструменты внутри Беларуси:</b><br>Токенизированные облигации в USD/EUR/BYN на платформах <b>Finstore</b> и <b>Finup</b>, а также доверительное управление через крупные банки РБ (Альфа-Банк, Приорбанк).",
+        "<b>4. Налоги для резидентов РБ:</b><br>При получении дивидендов или прибыли от продажи бумаг у зарубежного брокера в РБ подаётся налоговая декларация (до 31 марта следующего года) с уплатой подоходного налога.",
+        "<b>5. Правило спокойного старта:</b><br>Не пытайтесь угадывать графики каждый день. Широкие индексные фонды (ETF на S&P 500 или мировой рынок) позволяют инвестировать раз в месяц без лишнего стресса."
+    ],
+    archive_tips: [
+        "Пересылайте мне ссылки на товары с Taobao с пометкой <b>#Покупки</b> — они не потеряются среди переписок.",
+        "Увидели красивое кафе в Шанхае в Xiaohongshu или Telegram? Перешлите пост сюда в папку <b>#Места</b>.",
+        "Любую интересную статью по финансам или учёбе закидывайте в <b>#Почитать</b>, чтобы не держать открытыми 50 вкладок в браузере."
+    ]
+};
+const TAOBAO = {
+    bath: [
+        { name: "Пенка-спрей для ванной и раковины", desc: "Распылить, подождать 3 минуты и смыть душем — тереть щёткой не нужно.", cn: "浴室清洁剂强力去污泡沫" },
+        { name: "Влажные салфетки для швабры (одноразовые)", desc: "Протёрла пол за 2 минуты и выбросила салфетку — никаких вёдер с грязной водой.", cn: "一次性静电除尘湿巾拖地" },
+        { name: "Гелевые стикеры-цветы для унитаза", desc: "Клеятся одним нажатием на стенку — сами очищают и освежают при каждом смыве.", cn: "马桶小花凝胶除臭清洁" },
+        { name: "Спрей от известкового налёта на кранах и стекле", desc: "Убирает белые разводы со смесителя и зеркала без усилий.", cn: "水垢清除剂浴室玻璃清洁" }
+    ],
+    kitchen: [
+        { name: "Спрей от жира и налёта без едкого запаха", desc: "Для стола, микроволновки и кухонной полки — пшикнула и протёрла салфеткой.", cn: "厨房重油污清洁剂无刺激" },
+        { name: "Рулон одноразовых тряпок-салфеток", desc: "Отрываешь лист, вытираешь стол и выбрасываешь — не нужно стирать и сушить тряпки.", cn: "懒人抹布干湿两用厨房纸" },
+        { name: "Влажные спиртовые салфетки для экрана и стола", desc: "Идеально протирать ноутбук, телефон и рабочий стол одним движением.", cn: "75度酒精湿巾大包家用" },
+        { name: "Антибактериальный спрей для холодильника и стола", desc: "Безопасный состав без смывания водой.", cn: "冰箱清洁剂除味杀菌免洗" }
+    ],
+    laundry: [
+        { name: "Капсулы для стирки 3-в-1 + ловушки цвета", desc: "Кидаешь 1 капсулу и лист-ловушку в машинку — можно стирать всё вместе и не линяет.", cn: "洗衣凝珠三合一留香珠" },
+        { name: "Листы-ловушки от окрашивания белья", desc: "Спасают светлые вещи, если случайно закинула их с цветными.", cn: "防串色洗衣吸色片" },
+        { name: "Спрей-антистатик и разглаживатель одежды", desc: "Пшикнуть на помятую футболку или платье — разглаживается без утюга.", cn: "衣物除皱喷雾免熨烫" },
+        { name: "Пятновыводитель-роллер для одежды", desc: "Быстро убрать пятно от кофе или еды без замачивания.", cn: "去油渍滚珠衣物去污笔" }
+    ],
+    comfort: [
+        { name: "Широкий липкий ролик от пыли и волос (с запасками)", desc: "Быстро пройтись по одежде и простыне перед сном.", cn: "粘毛器可撕式滚筒除尘" },
+        { name: "Мешки для мусора с затяжками (плотные)", desc: "Потянула за ленты — пакет сам завязался, руки остаются чистыми.", cn: "抽绳垃圾袋加厚手提式" },
+        { name: "Влажные салфетки для белой обуви", desc: "Освежить кроссовки перед выходом за 30 секунд.", cn: "小白鞋清洁湿巾免洗" },
+        { name: "Паровые маски для глаз с лавандой (одноразовые)", desc: "Надеть перед сном на 15 минут, чтобы снять напряжение с глаз.", cn: "蒸汽眼罩缓解眼疲劳" }
+    ]
+};
+
+const FOODS = {
+    comfort: [
+        { name: "Вонтоны со свининой и креветкой в курином бульоне", cn: "鲜肉虾仁小馄饨" },
+        { name: "Нежная говяжья лапша в прозрачном бульоне (не острая)", cn: "清汤牛肉面" },
+        { name: "Рис с курицей терияки и яйцом онсэн", cn: "照烧鸡排饭" },
+        { name: "Тыквенный или грибной крем-суп с гренками", cn: "奶油蘑菇汤" },
+        { name: "Пельмени на пару Сяолунбао с бульончиком внутри", cn: "鲜肉小笼包" },
+        { name: "Японский карри с куриной котлетой и рисом (мягкий)", cn: "日式咖喱鸡排饭" },
+        { name: "Жареный рис с угрем и нежным омлетом", cn: "鳗鱼滑蛋炒饭" },
+        { name: "Куриный суп с кукурузой и грибами", cn: "玉米排骨汤" }
+    ],
+    spicy: [
+        { name: "Малатанг (острый суп с лапшой, грибами и мясом)", cn: "麻辣烫" },
+        { name: "Суп Том Ям с креветками и рисовой лапшой", cn: "冬阴功海鲜粉" },
+        { name: "Острая лапша Даньдань с мясным соусом", cn: "担担面" },
+        { name: "Курица Гунбао с арахисом и рисом", cn: "宫保鸡丁盖饭" },
+        { name: "Острый суп с говядиной и квашеной капустой Суаньцай", cn: "酸菜牛肉面" },
+        { name: "Токпокки в остро-сладком соусе с сыром", cn: "芝士辣炒年糕" },
+        { name: "Острая холодная лапша Лянпи с кунжутным соусом", cn: "麻酱凉皮" },
+        { name: "Сухая острая сборка Маласянго (овощи, мясо, лапша)", cn: "麻辣香锅" }
+    ],
+    light: [
+        { name: "Поке-боул с лососем, авокадо и эдамаме", cn: "三文鱼波奇饭" },
+        { name: "Тёплый салат с куриной грудкой су-вид и киноа", cn: "鸡胸肉藜麦沙拉" },
+        { name: "Вьетнамские спринг-роллы с креветками и манго", cn: "越南春卷" },
+        { name: "Сэндвич с авокадо, яйцом и индейкой на чиабатте", cn: "牛油果鸡肉三明治" },
+        { name: "Греческий салат с фетой и оливками", cn: "希腊沙拉" },
+        { name: "Лёгкий суп Фо Бо с говядиной и зеленью", cn: "越南牛肉河粉" },
+        { name: "Роллы с лососем и авокадо (Филадельфия)", cn: "三文鱼牛油果寿司卷" },
+        { name: "Салат Цезарь с курицей гриль", cn: "鸡肉凯撒沙拉" }
+    ],
+    sweet: [
+        { name: "Молочный чай с тапиокой (30% сахара, тёплый)", cn: "珍珠奶茶 三分糖" },
+        { name: "Баскский обожжённый чизкейк", cn: "巴斯克芝士蛋糕" },
+        { name: "Матча-латте на овсяном молоке", cn: "燕麦抹茶拿铁" },
+        { name: "Сливочные моти с манго или клубникой", cn: "芒果大福" },
+        { name: "Хрустящий круассан с миндальным кремом", cn: "杏仁可颂" },
+        { name: "Фруктовый чай с персиком улун и сырным муссом", cn: "芝士蜜桃乌龙" },
+        { name: "Тирамису классический в стаканчике", cn: "经典提拉米苏" },
+        { name: "Таро-латте с кокосовым молоком", cn: "厚椰芋泥拿铁" }
+    ]
+};
+
+const lastIndex = {};
+
+function getNextIndex(key, length) {
+    if (length <= 1) return 0;
+    let idx;
+    do {
+        idx = Math.floor(Math.random() * length);
+    } while (idx === lastIndex[key]);
+    lastIndex[key] = idx;
+    return idx;
+}
+
+function stickerHeader(mood, caption) {
+    return `<div class="sticker-row"><div class="seb-sticker ${mood}"></div><div class="sticker-caption">${caption}</div></div>`;
+}
+
+function renderEntry(key, boxId, mood, caption) {
+    const arr = DB[key];
+    const idx = getNextIndex(key, arr.length);
+    const box = document.getElementById(boxId);
+    box.innerHTML = `${stickerHeader(mood, caption)}${arr[idx]}<div class="counter-hint">Вариант ${idx + 1} из ${arr.length} • Нажмите снова для другого</div>`;
+    box.style.display = 'block';
+}
+
+function renderTaobao(cat) {
+    const arr = TAOBAO[cat];
+    const idx = getNextIndex('tb_' + cat, arr.length);
+    const item = arr[idx];
+    const box = document.getElementById('taobao-result');
+    box.innerHTML = `
+        ${stickerHeader('mood-smirk', `Отобрано для поместья (${idx + 1}/${arr.length})`)}
+        <b>${item.name}</b><br>${item.desc}
+        <div class="chinese-box">
+            <span class="chinese-text">${item.cn}</span>
+            <button class="copy-btn" onclick="copyText('${item.cn}')">Копировать</button>
+        </div>
+        <div class="counter-hint">Нажмите кнопку этой зоны ещё раз для следующего товара</div>
+    `;
+    box.style.display = 'block';
+}
+
+function renderFood(mood) {
+    const arr = FOODS[mood];
+    const idx = getNextIndex('food_' + mood, arr.length);
+    const item = arr[idx];
+    const box = document.getElementById('food-result');
+    box.innerHTML = `
+        ${stickerHeader('mood-eyes', `Подано к столу (${idx + 1}/${arr.length})`)}
+        ${item.name}
+        <div class="chinese-box">
+            <span class="chinese-text">${item.cn}</span>
+            <button class="copy-btn" onclick="copyText('${item.cn}')">Копировать</button>
+        </div>
+        <div class="counter-hint">Не по вкусу? Нажмите кнопку ещё раз</div>
+    `;
+    box.style.display = 'block';
+}
+
+function switchTab(tabId, el) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    el.classList.add('active');
+}
+
+function copyText(text) {
+    navigator.clipboard.writeText(text);
+    const toast = document.getElementById('toast');
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 1800);
+}
+
+function sendToBot(action) {
+    tg.sendData(JSON.stringify({ action: action }));
+    tg.close();
+}
+</script>
+</body>
+</html>
